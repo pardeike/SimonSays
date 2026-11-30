@@ -10,6 +10,11 @@ Successful runs print only `ok`. Each run keeps a full log under `.builds/`.
 `.builds/build.log` links to the latest completed run.
 The staged mod is `.builds/package/SimonSays`. The ZIP is `.builds/SimonSays.zip`.
 
+The workflow first runs the production controller against isolated engine fakes.
+These regression tests cover save/load, cursor and camera restoration, pending
+dialogs, delayed callbacks, expired tasks and title-screen cleanup. Run them
+alone with `dotnet run --project Tests/SimonSays.Tests.csproj -c Release`.
+
 Set `RIMWORLD_MOD_DIR` to the game's 1.7 Mods directory when installation is authorized.
 On macOS, use the outer `RimWorld/Mods` path, even when it is a symlink into `RimWorldMac.app`.
 The legacy `.app/Mods` alias is rejected.

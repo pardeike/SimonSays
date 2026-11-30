@@ -270,6 +270,8 @@ def main(arguments):
         if mods:
             ensure_stopped()
             verify_installed_legacy(mods / "SimonSays", manifest["files"])
+        print("Step: lifecycle regression tests", flush=True)
+        run_command(["dotnet", "run", "--project", str(ROOT / "Tests/SimonSays.Tests.csproj"), "-c", "Release"])
         print("Step: build RimWorld 1.7", flush=True)
         run_build(["-c", configuration])
         verify_repository(manifest)

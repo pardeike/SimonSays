@@ -10,6 +10,16 @@ using Verse.AI;
 
 namespace SimonSays
 {
+	[HarmonyPatch(typeof(Game), nameof(Game.Dispose))]
+	public static class Game_Dispose_Patch
+	{
+		public static void Prefix(Game __instance)
+		{
+			if (__instance == Current.Game)
+				Simon.ResetForGameChange();
+		}
+	}
+
 	[HarmonyPatch(typeof(Root), nameof(Root.OnGUI))]
 	public class Root_OnGUI_Patch
 	{
@@ -28,14 +38,14 @@ namespace SimonSays
 	{
 		public static void Postfix(ref TimeSpeed ___curTimeSpeed)
 		{
-			if (Simon.Instance.currentTask == 1)
+			if (Simon.Instance.ActiveTask == 1)
 				___curTimeSpeed = TimeSpeed.Superfast;
 		}
 	}
 	[HarmonyPatch(typeof(TickManager), nameof(TickManager.TogglePaused))]
 	public class TickManager_TogglePaused_Patch
 	{
-		public static bool Prefix() => Simon.Instance.currentTask != 1;
+		public static bool Prefix() => Simon.Instance.ActiveTask != 1;
 	}
 
 	// --------------------------------------------------------------------------------------------------------------
@@ -44,17 +54,17 @@ namespace SimonSays
 	[HarmonyPatch(typeof(PawnRenderer), nameof(PawnRenderer.RenderPawnInternal))]
 	public class PawnRenderer_RenderPawnInternal_Patch
 	{
-		public static bool Prefix(Pawn ___pawn) => ___pawn.IsColonist == false || Simon.Instance.currentTask != 2;
+		public static bool Prefix(Pawn ___pawn) => ___pawn.IsColonist == false || Simon.Instance.ActiveTask != 2;
 	}
 	[HarmonyPatch(typeof(PawnRenderer), nameof(PawnRenderer.RenderPawnAt))]
 	public class PawnRenderer_RenderPawnAt_Patch
 	{
-		public static bool Prefix(Pawn ___pawn) => ___pawn.IsColonist == false || Simon.Instance.currentTask != 2;
+		public static bool Prefix(Pawn ___pawn) => ___pawn.IsColonist == false || Simon.Instance.ActiveTask != 2;
 	}
 	[HarmonyPatch(typeof(PawnRenderer), nameof(PawnRenderer.RenderShadowOnlyAt))]
 	public class PawnRenderer_RenderShadowOnlyAt_Patch
 	{
-		public static bool Prefix(Pawn ___pawn) => ___pawn.IsColonist == false || Simon.Instance.currentTask != 2;
+		public static bool Prefix(Pawn ___pawn) => ___pawn.IsColonist == false || Simon.Instance.ActiveTask != 2;
 	}
 	[HarmonyPatch(typeof(GenMapUI), nameof(GenMapUI.DrawThingLabel))]
 	[HarmonyPatch([typeof(Thing), typeof(string), typeof(Color)])]
@@ -62,9 +72,9 @@ namespace SimonSays
 	{
 		public static bool Prefix(Thing thing)
 		{
-			if (Simon.Instance.currentTask == 14)
+			if (Simon.Instance.ActiveTask == 14)
 				return Simon.TunnelDrawer.IsVisible(thing.Position) == false;
-			if (Simon.Instance.currentTask == 20)
+			if (Simon.Instance.ActiveTask == 20)
 				return Simon.ReverseTunnelDrawer.IsVisible(thing.Position) == false;
 			return true;
 		}
@@ -75,22 +85,22 @@ namespace SimonSays
 	{
 		public static bool Prefix(Pawn pawn)
 		{
-			if (Simon.Instance.currentTask == 14)
+			if (Simon.Instance.ActiveTask == 14)
 				return Simon.TunnelDrawer.IsVisible(pawn.Position) == false;
-			if (Simon.Instance.currentTask == 20)
+			if (Simon.Instance.ActiveTask == 20)
 				return Simon.ReverseTunnelDrawer.IsVisible(pawn.Position) == false;
-			return pawn.IsColonist == false || Simon.Instance.currentTask != 2;
+			return pawn.IsColonist == false || Simon.Instance.ActiveTask != 2;
 		}
 	}
 	[HarmonyPatch(typeof(ColonistBar), nameof(ColonistBar.ColonistBarOnGUI))]
 	public class ColonistBar_ColonistBarOnGUI_Patch
 	{
-		public static bool Prefix() => Simon.Instance.currentTask != 2;
+		public static bool Prefix() => Simon.Instance.ActiveTask != 2;
 	}
 	[HarmonyPatch(typeof(PawnRenderTree), nameof(PawnRenderTree.Draw))]
 	public class PawnRenderTree_Draw_Patch
 	{
-		public static bool Prefix(PawnDrawParms parms) => parms.pawn.IsColonist == false || Simon.Instance.currentTask != 2;
+		public static bool Prefix(PawnDrawParms parms) => parms.pawn.IsColonist == false || Simon.Instance.ActiveTask != 2;
 	}
 	[HarmonyPatch]
 	public class ThingSelectionUtility_SelectColonist_Patch
@@ -100,7 +110,7 @@ namespace SimonSays
 			yield return SymbolExtensions.GetMethodInfo(() => ThingSelectionUtility.SelectNextColonist());
 			yield return SymbolExtensions.GetMethodInfo(() => ThingSelectionUtility.SelectPreviousColonist());
 		}
-		public static bool Prefix() => Simon.Instance.currentTask != 2;
+		public static bool Prefix() => Simon.Instance.ActiveTask != 2;
 	}
 
 	// --------------------------------------------------------------------------------------------------------------
@@ -115,7 +125,7 @@ namespace SimonSays
 
 		public static void Postfix(ref Vector3 ___rootPos, ref float ___rootSize)
 		{
-			var task = Simon.Instance.currentTask;
+			var task = Simon.Instance.ActiveTask;
 			if (task == 4)
 				___rootPos = forcedRootPos;
 			if (task == 7 || task == 8)
@@ -133,7 +143,7 @@ namespace SimonSays
 	{
 		public static void Prefix(ref Vector3 ___rootPos, ref float ___rootSize)
 		{
-			var task = Simon.Instance.currentTask;
+			var task = Simon.Instance.ActiveTask;
 			if (task == 4)
 				___rootPos = CameraDriver_Update_Patch.forcedRootPos;
 			if (task == 7 || task == 8)
@@ -147,7 +157,7 @@ namespace SimonSays
 	[HarmonyPatch(typeof(Selector), nameof(Selector.SelectInternal))]
 	public class Selector_SelectInternal_Patch
 	{
-		public static bool Prefix(object obj) => (obj is Pawn pawn && pawn.IsColonist) || Simon.Instance.currentTask != 5;
+		public static bool Prefix(object obj) => (obj is Pawn pawn && pawn.IsColonist) || Simon.Instance.ActiveTask != 5;
 	}
 
 	// --------------------------------------------------------------------------------------------------------------
@@ -160,7 +170,7 @@ namespace SimonSays
 
 		public static void Prefix(ref List<Pawn> selectedPawns)
 		{
-			if (Simon.Instance.currentTask != 6)
+			if (Simon.Instance.ActiveTask != 6)
 				return;
 
 			var tempList = selectedPawns.ToList();
@@ -183,7 +193,7 @@ namespace SimonSays
 	{
 		public static void Prefix(Pawn_PathFollower __instance)
 		{
-			if (Simon.Instance.currentTask != 9)
+			if (Simon.Instance.ActiveTask != 9)
 				return;
 			if (__instance.pawn.IsColonist == false)
 				return;
@@ -192,14 +202,20 @@ namespace SimonSays
 				return;
 
 			if (path.nodes.Count - path.curNodeIndex > 10)
+			{
+				var owner = Simon.Instance;
+				var game = Current.Game;
 				LongEventHandler.ExecuteWhenFinished(() =>
 				{
 					var pawn = __instance.pawn;
+					if (Simon.Instance != owner || Current.Game != game || owner.ActiveTask != 9 || !pawn.Spawned)
+						return;
 					if (pawn.drafter.Drafted)
 						pawn.drafter.Drafted = false;
 					pawn.jobs.ClearQueuedJobs(true);
 					pawn.jobs.EndCurrentJob(JobCondition.InterruptForced, true, true);
 				});
+			}
 		}
 	}
 
@@ -211,7 +227,7 @@ namespace SimonSays
 	{
 		public static void Postfix(ref float __result)
 		{
-			if (Simon.Instance.currentTask == 10)
+			if (Simon.Instance.ActiveTask == 10)
 				__result = -__result;
 		}
 	}
@@ -220,7 +236,7 @@ namespace SimonSays
 	{
 		static float DollyRateKeys(CameraMapConfig me)
 		{
-			return Simon.Instance.currentTask == 10 ? -me.dollyRateKeys : me.dollyRateKeys;
+			return Simon.Instance.ActiveTask == 10 ? -me.dollyRateKeys : me.dollyRateKeys;
 		}
 
 		public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
@@ -245,9 +261,9 @@ namespace SimonSays
 		{
 			if (__instance.IsColonist)
 			{
-				if (Simon.Instance.currentTask == 11)
+				if (Simon.Instance.ActiveTask == 11)
 					return Find.Selector.IsSelected(__instance);
-				if (Simon.Instance.currentTask == 13)
+				if (Simon.Instance.ActiveTask == 13)
 					return Find.CameraDriver.CurrentViewRect.Contains(__instance.PositionHeld) == false;
 			}
 			return true;
@@ -262,7 +278,7 @@ namespace SimonSays
 	{
 		public static bool Prefix(Pawn pawn, ref string __result)
 		{
-			if (Simon.Instance.currentTask != 12)
+			if (Simon.Instance.ActiveTask != 12)
 				return true;
 			if (pawn.IsColonist == false)
 				return true;
@@ -280,9 +296,9 @@ namespace SimonSays
 	{
 		static void Postfix()
 		{
-			if (Simon.Instance.currentTask == 14)
+			if (Simon.Instance.ActiveTask == 14)
 				Simon.TunnelVision();
-			if (Simon.Instance.currentTask == 20)
+			if (Simon.Instance.ActiveTask == 20)
 				Simon.ReverseTunnelVision();
 		}
 	}
@@ -300,7 +316,7 @@ namespace SimonSays
 
 		public static void Postfix(Thing __instance, IntVec3 value)
 		{
-			if (Simon.Instance.currentTask == 16)
+			if (Simon.Instance.ActiveTask == 16)
 			{
 				if (__instance is not Pawn pawn)
 					return;
@@ -317,8 +333,12 @@ namespace SimonSays
 					{
 						Find.CameraDriver.desiredSize = Find.CameraDriver.config.sizeRange.min;
 						Find.CameraDriver.rootSize = Find.CameraDriver.desiredSize;
+						var owner = Simon.Instance;
+						var game = Current.Game;
 						LongEventHandler.ExecuteWhenFinished(() =>
 						{
+							if (Simon.Instance != owner || Current.Game != game || owner.ActiveTask != 16 || !pawn.Spawned)
+								return;
 							CameraJumper.TryJumpAndSelect(pawn, CameraJumper.MovementMode.Cut);
 							pawn.mindState.mentalBreaker.TryGetRandomMentalBreak(MentalBreakIntensity.Minor, out var mentalBreakDef);
 							pawn.mindState.mentalBreaker.TryDoMentalBreak("Reason: Simon Said So", mentalBreakDef);
@@ -328,7 +348,7 @@ namespace SimonSays
 				else
 					closenessReady.Add(pawn);
 			}
-			if (Simon.Instance.currentTask == 18 && __instance == midas)
+			if (Simon.Instance.ActiveTask == 18 && __instance == midas)
 			{
 				var map = __instance.Map;
 				if (map == null)

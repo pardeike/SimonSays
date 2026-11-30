@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>SimonSays.LiveTests</AssemblyName>
+    <OutputPath>../../.builds/lifecycle/BridgeTools/SimonSays/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="SimonSays"><HintPath>../../1.7/Assemblies/SimonSays.dll</HintPath><Private>false</Private></Reference>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.4990-unstable" />
+    <PackageReference Include="RimBridgeServer.Sdk" Version="2.0.0" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

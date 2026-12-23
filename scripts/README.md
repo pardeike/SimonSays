@@ -4,7 +4,7 @@
 Every normal build syncs both About metadata versions from that owner before packaging.
 Packaging rejects metadata that differs from the version owner.
 
-Run `env -u RIMWORLD_MOD_DIR ./scripts/build-quiet.sh -c Release`.
+Run `env -u RIMWORLD_MOD_DIR ./scripts/build-quiet.sh`. The default configuration is Release.
 The command builds .NET 10 / AnyCPU, runs contract checks, stages the complete mod and verifies its ZIP.
 Successful runs print only `ok`. Each run keeps a full log under `.builds/`.
 `.builds/build.log` links to the latest completed run.
@@ -18,6 +18,8 @@ alone with `dotnet run --project Tests/SimonSays.Tests.csproj -c Release`.
 Set `RIMWORLD_MOD_DIR` to the game's 1.7 Mods directory when installation is authorized.
 On macOS, use the outer `RimWorld/Mods` path, even when it is a symlink into `RimWorldMac.app`.
 The legacy `.app/Mods` alias is rejected.
+`scripts/rimworld_deploy_guard.py` is the deploy guard that the mods share. Its source is the steam-mods template.
+It validates the path, holds a global lock and refuses a running game.
 The same command then installs the package and ZIP and verifies their contents.
 Installation requires a stopped game. The workflow never starts or stops RimWorld.
 Direct `dotnet build` performs no installation or packaging.

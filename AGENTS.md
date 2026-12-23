@@ -1,9 +1,10 @@
 # Project workflow
 
-- Run `env -u RIMWORLD_MOD_DIR ./scripts/build-quiet.sh -c Release` for local build, contract checks, package staging and ZIP verification.
+- Run `env -u RIMWORLD_MOD_DIR ./scripts/build-quiet.sh` for the local Release build and all checks. It never deploys.
+- Set `RIMWORLD_MOD_DIR` to the RimWorld 1.7 `Mods` directory to also deploy and create the ZIP. A running game stops the deployment.
+- The command prints `ok`, or the failed step and the log path.
 - The staged mod is `.builds/package/SimonSays`. The ZIP is `.builds/SimonSays.zip`.
-- Set `RIMWORLD_MOD_DIR` to a RimWorld 1.7 Mods directory when installation is authorized.
-- Installation refuses a running game and mismatched installed legacy files. Matching legacy files remain in place.
+- Keep `scripts/rimworld_deploy_guard.py` as rendered from the steam-mods template. `scripts/workflow.py` owns the package and installation rules.
 - The workflow never starts or stops RimWorld. Direct `dotnet build` compiles only.
 - Read `scripts/README.md` for the required published baseline and its provenance.
 - Preserve `1.5/`, `1.6/`, root `Defs/`, `Sounds/` and `Textures/`. Put current builds and resource changes under `1.7/`.

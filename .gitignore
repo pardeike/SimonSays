@@ -240,5 +240,15 @@ ModelManifest.xml
 
 # FAKE - F# Make
 .fake/
-/.builds/
+
+# macOS
+.DS_Store
+._*
+
+# Python
 __pycache__/
+
+# Local build and tool output
+.build/
+.runs/
+dist/
